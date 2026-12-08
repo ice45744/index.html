@@ -1,0 +1,371 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ฝึกแยกตัวประกอบพหุนามดีกรี 4 (หารสังเคราะห์ 3 ขั้นตอน)</title>
+    <!-- โหลด Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- โหลด Google Fonts: Kanit และ JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Kanit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ซ่อนลูกศรขึ้นลงในช่องกรอกตัวเลข */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        @keyframes pulse-once {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pulse-once 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col justify-between selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- ส่วนหัว (Header) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xl shadow-md shadow-indigo-200">
+                    ÷
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">ฝึกแยกตัวประกอบดีกรี 4</h1>
+                    <p class="text-xs sm:text-sm text-slate-500">หารสังเคราะห์ต่อเนื่อง 3 ขั้นตอน</p>
+                </div>
+            </div>
+            
+            <!-- แถบแสดงคะแนน -->
+            <div class="flex items-center gap-3 sm:gap-4 bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200">
+                <div class="text-center">
+                    <span class="text-xs text-slate-500 block">ทำสำเร็จ</span>
+                    <span id="score-correct" class="font-bold text-emerald-600 text-base sm:text-lg">0</span>
+                </div>
+                <div class="h-6 w-px bg-slate-300"></div>
+                <div class="text-center">
+                    <span class="text-xs text-slate-500 block">ต่อเนื่อง</span>
+                    <span id="score-streak" class="font-bold text-amber-500 text-base sm:text-lg">0 🔥</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- เนื้อหาหลัก (Main Content) -->
+    <main class="max-w-4xl w-full mx-auto px-4 py-6 flex-grow">
+        
+        <!-- ตัวเลือกโหมดโจทย์ & วิธีทำ -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-medium text-slate-600 mr-1">ระดับโจทย์:</span>
+                <button id="mode-normal" onclick="setMode('normal')" class="px-3.5 py-1.5 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm transition-all cursor-pointer">
+                    ทั่วไป (สัมประสิทธิ์หน้า x⁴ = 1)
+                </button>
+                <button id="mode-hard" onclick="setMode('hard')" class="px-3.5 py-1.5 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer">
+                    ท้าทาย (สัมประสิทธิ์ ≠ 1 / มีพจน์หาย)
+                </button>
+            </div>
+            
+            <button onclick="toggleHelp()" class="text-sm text-indigo-600 hover:text-indigo-800 font-medium flex items-center gap-1 px-3 py-1.5 rounded-xl hover:bg-indigo-50 transition-colors cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                หลักการทำ 3 ขั้นตอน
+            </button>
+        </div>
+
+        <!-- กล่องคำอธิบายวิธีทำ -->
+        <div id="help-box" class="hidden mb-5 bg-indigo-50/90 border border-indigo-200 rounded-2xl p-4 sm:p-5 text-sm text-slate-700 space-y-2">
+            <h3 class="font-bold text-indigo-900 text-base">💡 วิธีแยกตัวประกอบพหุนามดีกรี 4 ด้วยการหารสังเคราะห์</h3>
+            <ol class="list-decimal list-inside space-y-1.5 ml-1">
+                <li><strong>สุ่มหาค่า c ตัวแรก:</strong> ดูตัวประกอบของ <strong>ค่าคงตัว</strong> ตัวสุดท้าย (เช่น ถ้าลงท้ายด้วย -9 ตัวที่หารลงตัวคือ ±1, ±3, ±9) แล้วลองนำมาหารสังเคราะห์ให้ได้ <strong>เศษ = 0</strong></li>
+                <li><strong>ลดรูปต่อเนื่อง:</strong> เมื่อขั้นที่ 1 ได้เศษ 0 แล้ว ระบบจะยกผลลัพธ์แถวล่าง (ดีกรี 3) ไปตั้งหารต่อใน <strong>ขั้นที่ 2</strong> และทำซ้ำใน <strong>ขั้นที่ 3</strong> จนเหลือพหุนามดีกรี 1</li>
+                <li><strong>อิสระในการเลือก:</strong> คุณสามารถเลือกตัวหารตัวไหนก่อนก็ได้ในแต่ละขั้น ขอแค่หารลงตัว (เศษ = 0) ระบบจะตรวจให้ถูกต้องทั้งหมด!</li>
+            </ol>
+        </div>
+
+        <!-- การ์ดแสดงโจทย์ -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 mb-6 text-center">
+            <div class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2">
+                จงแยกตัวประกอบของพหุนามดีกรี 4 ต่อไปนี้ (หารสังเคราะห์ 3 ขั้นตอน)
+            </div>
+            
+            <div id="problem-display" class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-900 my-2 tracking-wide overflow-x-auto py-1">
+                <!-- โจทย์จะถูกสร้างด้วย JS -->
+            </div>
+        </div>
+
+        <!-- พื้นที่ตารางหารสังเคราะห์ 3 ขั้นตอน -->
+        <div class="space-y-5 mb-6" id="stages-container">
+            
+            <!-- ขั้นที่ 1: ลดรูปเหลือดีกรี 3 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                <h2 class="text-sm sm:text-base font-bold text-slate-800 mb-3 flex items-center justify-between">
+                    <span>ขั้นที่ 1: หาตัวหารแรก (ลดรูปเหลือดีกรี 3)</span>
+                    <span class="text-xs font-normal text-slate-400">ดีกรี 4 → ดีกรี 3</span>
+                </h2>
+                <div class="overflow-x-auto pb-1">
+                    <div id="grid-stage-1" class="min-w-[440px] max-w-2xl mx-auto"></div>
+                </div>
+            </div>
+
+            <!-- ขั้นที่ 2: ลดรูปเหลือดีกรี 2 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                <h2 class="text-sm sm:text-base font-bold text-slate-800 mb-3 flex items-center justify-between">
+                    <span>ขั้นที่ 2: หาตัวหารที่สอง (ลดรูปเหลือดีกรี 2)</span>
+                    <span class="text-xs font-normal text-slate-400">ดีกรี 3 → ดีกรี 2</span>
+                </h2>
+                <div class="overflow-x-auto pb-1">
+                    <div id="grid-stage-2" class="min-w-[380px] max-w-xl mx-auto"></div>
+                </div>
+            </div>
+
+            <!-- ขั้นที่ 3: ปิดท้ายดีกรี 1 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+                <h2 class="text-sm sm:text-base font-bold text-slate-800 mb-3 flex items-center justify-between">
+                    <span>ขั้นที่ 3: หาตัวหารที่สาม (ปิดท้ายดีกรี 1)</span>
+                    <span class="text-xs font-normal text-slate-400">ดีกรี 2 → ดีกรี 1</span>
+                </h2>
+                <div class="overflow-x-auto pb-1">
+                    <div id="grid-stage-3" class="min-w-[320px] max-w-md mx-auto"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ส่วนสรุปคำตอบการแยกตัวประกอบ (แสดงเมื่อทำถูกหรือดูเฉลย) -->
+        <div id="polynomial-summary" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-5 mb-6 animate-pop">
+            <h3 class="text-sm font-bold text-emerald-800 mb-1.5">
+                ✨ สรุปผลการแยกตัวประกอบพหุนาม:
+            </h3>
+            <div id="polynomial-result-text" class="text-base sm:text-xl font-bold text-emerald-950 font-mono"></div>
+        </div>
+
+        <!-- กล่องแจ้งเตือนสถานะ -->
+        <div id="feedback-banner" class="hidden rounded-2xl p-4 mb-6 font-medium text-sm sm:text-base flex items-center gap-3 transition-all">
+            <span id="feedback-icon" class="text-xl"></span>
+            <span id="feedback-text"></span>
+        </div>
+
+        <!-- ปุ่มควบคุมการทำงาน -->
+        <div class="flex flex-wrap items-center justify-center gap-3">
+            <button onclick="checkAnswers()" class="flex-1 sm:flex-none min-w-[140px] px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-semibold shadow-md shadow-indigo-200 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                </svg>
+                ตรวจคำตอบ
+            </button>
+
+            <button onclick="showHint()" class="px-5 py-3.5 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-800 font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z" />
+                </svg>
+                ขอคำใบ้ทีละช่อง
+            </button>
+
+            <button onclick="revealSolution()" class="px-5 py-3.5 rounded-xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-700 font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer">
+                ดูเฉลยทั้งหมด
+            </button>
+
+            <button onclick="generateNewProblem()" class="flex-1 sm:flex-none min-w-[140px] px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-semibold shadow-md shadow-emerald-200 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+                </svg>
+                ข้อถัดไป
+            </button>
+        </div>
+
+    </main>
+
+    <!-- ส่วนท้าย (Footer) -->
+    <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs sm:text-sm text-slate-500">
+        สื่อการเรียนรู้คณิตศาสตร์ เรื่อง การแยกตัวประกอบพหุนามดีกรี 4 ด้วยการหารสังเคราะห์
+    </footer>
+
+    <!-- สคริปต์การทำงานทั้งหมด -->
+    <script>
+        let currentMode = 'normal'; // 'normal' หรือ 'hard'
+        let currentProblem = null;
+        let scoreCorrect = 0;
+        let scoreStreak = 0;
+        let isSolved = false;
+
+        // ฟังก์ชันสุ่มจำนวนเต็ม
+        function randomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function randomNonZeroInt(min, max) {
+            let num = 0;
+            while (num === 0) {
+                num = randomInt(min, max);
+            }
+            return num;
+        }
+
+        // เปลี่ยนโหมดโจทย์
+        function setMode(mode) {
+            currentMode = mode;
+            const btnNormal = document.getElementById('mode-normal');
+            const btnHard = document.getElementById('mode-hard');
+            
+            if (mode === 'normal') {
+                btnNormal.className = "px-3.5 py-1.5 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm transition-all cursor-pointer";
+                btnHard.className = "px-3.5 py-1.5 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer";
+            } else {
+                btnHard.className = "px-3.5 py-1.5 rounded-xl text-sm font-medium bg-indigo-600 text-white shadow-sm transition-all cursor-pointer";
+                btnNormal.className = "px-3.5 py-1.5 rounded-xl text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all cursor-pointer";
+            }
+            generateNewProblem();
+        }
+
+        function toggleHelp() {
+            document.getElementById('help-box').classList.toggle('hidden');
+        }
+
+        // สร้างโครงสร้าง HTML ของตารางหารสังเคราะห์แต่ละขั้น
+        function buildStageGridHTML(stage, numCoeffs) {
+            const totalCols = numCoeffs + 1;
+            let html = `<div class="grid gap-1.5 sm:gap-2 items-center" style="grid-template-columns: repeat(${totalCols}, minmax(0, 1fr));">`;
+
+            // --- แถวที่ 1: ช่องกรอก c และ สัมประสิทธิ์ตัวตั้ง ---
+            html += `
+                <div class="bg-amber-100/75 p-2 rounded-tl-xl border-r-2 border-slate-700 flex justify-center">
+                    <input type="number" id="s${stage}-c" placeholder="c${stage}"
+                        oninput="onStageInputChange(${stage})"
+                        class="w-12 sm:w-14 h-10 sm:h-11 text-center font-mono text-base font-bold rounded-xl border-2 border-slate-300 bg-white focus:border-indigo-600 focus:outline-none transition-all">
+                </div>
+            `;
+
+            for (let i = 0; i < numCoeffs; i++) {
+                const isLast = (i === numCoeffs - 1);
+                const bgClass = isLast ? "bg-slate-100/90 border-l-2 border-dashed border-slate-300 rounded-tr-xl" : "";
+                html += `
+                    <div class="p-2 flex justify-center ${bgClass}">
+                        <span id="s${stage}-top-${i}" class="w-12 sm:w-14 h-10 sm:h-11 flex items-center justify-center font-mono text-base sm:text-lg font-bold text-slate-800 select-none">?</span>
+                    </div>
+                `;
+            }
+
+            // --- แถวที่ 2: แถวกลาง (ผลคูณกับ c) ---
+            html += `
+                <div class="bg-amber-100/75 p-2 border-r-2 border-b-2 border-slate-700 flex items-center justify-center h-full">
+                    <span class="text-xs font-mono text-amber-800/60 select-none">+</span>
+                </div>
+            `;
+
+            for (let i = 0; i < numCoeffs; i++) {
+                const isLast = (i === numCoeffs - 1);
+                const bgClass = isLast ? "bg-slate-100/90 border-l-2 border-dashed border-slate-300" : "";
+                if (i === 0) {
+                    html += `
+                        <div class="p-2 border-b-2 border-slate-700 flex items-center justify-center h-full">
+                            <span class="text-slate-300 font-mono text-sm select-none">↓</span>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div class="p-2 border-b-2 border-slate-700 flex justify-center ${bgClass}">
+                            <input type="number" id="s${stage}-mid-${i}" placeholder="?"
+                                oninput="clearInputStyle(this)"
+                                class="w-12 sm:w-14 h-10 sm:h-11 text-center font-mono text-base font-semibold rounded-xl border-2 border-slate-300 bg-white focus:border-indigo-500 focus:outline-none transition-all">
+                        </div>
+                    `;
+                }
+            }
+
+            // --- แถวที่ 3: แถวล่าง (ผลลัพธ์ และ เศษเหลือ) ---
+            html += `
+                <div class="bg-amber-100/75 p-2 rounded-bl-xl border-r-2 border-slate-700 flex items-center justify-center h-full">
+                    <span class="text-xs font-medium text-amber-900/70 select-none">ผลลัพธ์</span>
+                </div>
+            `;
+
+            for (let i = 0; i < numCoeffs; i++) {
+                const isLast = (i === numCoeffs - 1);
+                const bgClass = isLast ? "bg-slate-100/90 border-l-2 border-dashed border-slate-300 rounded-br-xl" : "";
+                const placeholder = isLast ? "0" : `b${i}`;
+                html += `
+                    <div class="p-2 flex justify-center ${bgClass}">
+                        <input type="number" id="s${stage}-bot-${i}" placeholder="${placeholder}"
+                            oninput="onStageInputChange(${stage})"
+                            class="w-12 sm:w-14 h-10 sm:h-11 text-center font-mono text-base font-bold rounded-xl border-2 border-slate-300 bg-white focus:border-indigo-600 focus:outline-none transition-all">
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
+        // คำนวณตารางหารสังเคราะห์ 1 ขั้น จากสัมประสิทธิ์และตัวหาร c
+        function syntheticDivideStep(coeffs, c) {
+            const n = coeffs.length;
+            const mid = new Array(n).fill(null);
+            const bot = new Array(n).fill(0);
+            bot[0] = coeffs[0];
+            for (let i = 1; i < n; i++) {
+                mid[i] = bot[i - 1] * c;
+                bot[i] = coeffs[i] + mid[i];
+            }
+            return {
+                c: c,
+                top: [...coeffs],
+                mid: mid,
+                bot: bot,
+                quotient: bot.slice(0, n - 1),
+                remainder: bot[n - 1]
+            };
+        }
+
+        // คำนวณทั้ง 3 ขั้นตอนตามลำดับรากที่กำหนด
+        function computeStagesForRoots(poly, rootSeq) {
+            const s1 = syntheticDivideStep(poly, rootSeq[0]);
+            const s2 = syntheticDivideStep(s1.quotient, rootSeq[1]);
+            const s3 = syntheticDivideStep(s2.quotient, rootSeq[2]);
+            return [null, s1, s2, s3];
+        }
+
+        // จัดรูปแบบพหุนามเป็น HTML สวยงาม
+        function formatPolynomialHTML(coeffs) {
+            const deg = coeffs.length - 1;
+            const supMap = { 4: '⁴', 3: '³', 2: '²' };
+            let terms = [];
+
+            for (let i = 0; i <= deg; i++) {
+                const c = coeffs[i];
+                const power = deg - i;
+                if (c === 0) continue;
+
+                const isFirst = terms.length === 0;
+                const sign = c < 0 ? (isFirst ? '-' : ' - ') : (isFirst ? '' : ' + ');
+                const absC = Math.abs(c);
+                const coeffStr = (absC === 1 && power > 0) ? '' : absC;
+                const varStr = power === 0 ? '' : (power === 1 ? 'x' : `x${supMap[power] || '^' + power}`);
+
+                terms.push(`${sign}${coeffStr}${varStr}`);
+            }
+            return terms.leng
